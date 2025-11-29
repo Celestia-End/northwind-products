@@ -4,27 +4,32 @@ import org.apache.logging.log4j.Logger;
 import java.sql.*;
 
 public class App {
-
     private static final Logger logger = LogManager.getLogger(App.class);
 
     public static void main(String[] args) throws SQLException {
-        Connection connection = DriverManager.getConnection(
-                "jdbc:mysql://localhost:3306/northwind", "root", "yearup");
+        Connection connection = DriverManager.getConnection("jdbc:mysql://localhost:3306/northwind", "root", "yearup");
 
-        System.out.println("Connected to: " + connection.getCatalog());
+        logger.info("Connected to: " + connection.getCatalog());
 
-        String query = "SELECT ProductName from northwind.products";
+        String query = "SELECT ProductID, ProductName, UnitPrice, UnitsInStock FROM northwind.products;";
+
         PreparedStatement prepareStatement = connection.prepareStatement(query);
-        ResultSet results = prepareStatement.executeQuery();
+        ResultSet resultSet = prepareStatement.executeQuery();
 
-        while (results.next()) {
-            String productName;
-            productName = results.getString("ProductName");
-            System.out.println(productName);
-        }
+            System.out.println();
 
+            System.out.printf("%-10s %-35s %-10s %-10s%n", "ProductId", "ProductName", "UnitPrice", "UnitsInStock");
 
+            while (resultSet.next()) {
+                int productId = resultSet.getInt("ProductId");
+                String productName = resultSet.getString("ProductName");
+                double unitPrice = resultSet.getDouble("UnitPrice");
+                int unitsInStock = resultSet.getInt("UnitsInStock");
+                System.out.printf("%-10d %-35s %-10.2f %-10d%n", productId, productName, unitPrice, unitsInStock);
+            }
+
+        resultSet.close();
+        prepareStatement.close();
         connection.close();
     }
 }
-
