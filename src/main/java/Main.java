@@ -16,24 +16,39 @@ public class Main {
 
         System.out.println();
 
-        System.out.println("Hello, Welcome to Northwind Traders. How can we help you?\n" +
-                "1) Display all products\n" +
-                "2) Display all customers\n" +
-                "3) Display both products and customers\n" +
-                "4) Exit\n" +
-                "Select an option from above\n");
+        boolean running = true;
 
         Scanner scanner = new Scanner(System.in);
 
-        String userResponse = scanner.nextLine();
+        while (running) {
 
-        switch (userResponse) {
-            case "1": queryProducts(dataSource);
-            break;
-            case "2": queryCustomers(dataSource);
-            break;
-            default:
-                System.out.println("Uhh what?");
+            System.out.println("Hello, Welcome to Northwind Traders. How can we help you?\n" +
+                    "1) Display all products\n" +
+                    "2) Display all customers\n" +
+                    "3) Display both products and customers\n" +
+                    "4) Exit\n" +
+                    "Select an option from above\n");
+
+            String userResponse = scanner.nextLine();
+
+            switch (userResponse) {
+                case "1":
+                    queryProducts(dataSource);
+                    break;
+                case "2":
+                    queryCustomers(dataSource);
+                    break;
+                case "3":
+                    queryCustomers(dataSource);
+                    queryProducts(dataSource);
+                    break;
+                case "4":
+                    running = false;
+                    System.out.println("Goodbye");
+                    break;
+                default:
+                    System.out.println("Uhh what? Try again.");
+            }
         }
     }
 
@@ -51,7 +66,7 @@ public class Main {
 
             System.out.printf("%-10s %-35s %-10s %-10s%n", "ProductId", "ProductName", "UnitPrice", "UnitsInStock");
 
-            System.out.println("------------------------------------------------------------------------");
+            System.out.println("------------------------------------------------------------------------------------");
 
             while (resultSet.next()) {
                 int productId = resultSet.getInt("ProductId");
@@ -63,7 +78,7 @@ public class Main {
         } catch (SQLException e) {
             System.err.println("Houston, we have a problem" + e);
         }
-        System.out.println("-------------------------------------------------------------------------------------------------------");
+        System.out.println("-------------------------------------------------------------------------------------------------------------------");
     }
 
     public static void queryCustomers(BasicDataSource dataSource) {
