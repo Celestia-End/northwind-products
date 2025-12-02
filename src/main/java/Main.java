@@ -5,12 +5,16 @@ import java.util.Scanner;
 
 public class Main {
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws SQLException{
 
         BasicDataSource dataSource = new BasicDataSource();
         dataSource.setUrl("jdbc:mysql://localhost:3306/northwind");
         dataSource.setUsername("root");
         dataSource.setPassword("yearup");
+
+        Connection connection = dataSource.getConnection();
+
+        System.out.println();
 
         System.out.println("Hello, Welcome to Northwind Traders. How can we help you?\n" +
                 "1) Display all products\n" +
@@ -20,7 +24,9 @@ public class Main {
                 "Select an option from above\n");
 
         Scanner scanner = new Scanner(System.in);
+
         String userResponse = scanner.nextLine();
+
         switch (userResponse) {
             case "1": queryProducts(dataSource);
             break;
@@ -32,13 +38,13 @@ public class Main {
     }
 
     public static void queryProducts(BasicDataSource dataSource) {
+
+        String query = "SELECT ProductID, ProductName, UnitPrice, UnitsInStock FROM northwind.products;";
+
         try (Connection connection = dataSource.getConnection();) {
                 //(Connection connection = DriverManager.getConnection("jdbc:mysql://localhost:3306/northwind", "root", "yearup");) {
 
-            String query = "SELECT ProductID, ProductName, UnitPrice, UnitsInStock FROM northwind.products;";
-
             PreparedStatement prepareStatement = connection.prepareStatement(query);
-            prepareStatement.close();
             ResultSet resultSet = prepareStatement.executeQuery();
 
             System.out.println();
@@ -54,19 +60,18 @@ public class Main {
                 int unitsInStock = resultSet.getInt("UnitsInStock");
                 System.out.printf("%-10d %-35s %-10.2f %-10d%n", productId, productName, unitPrice, unitsInStock);
             }
-            connection.close();
         } catch (SQLException e) {
             System.err.println("Houston, we have a problem" + e);
         }
-        System.out.println("------------------------------------------------------------------------");
+        System.out.println("-------------------------------------------------------------------------------------------------------");
     }
 
     public static void queryCustomers(BasicDataSource dataSource) {
+
+        String query = "SELECT ContactName, CompanyName, City, Country, Phone FROM northwind.customers;";
+
         try (Connection connection = dataSource.getConnection();) {
                 //(Connection connection = DriverManager.getConnection("jdbc:mysql://localhost:3306/northwind", "root", "yearup");) {
-
-
-            String query = "SELECT ContactName, CompanyName, City, Country, Phone FROM northwind.customers;";
 
             PreparedStatement prepareStatement = connection.prepareStatement(query);
 
@@ -74,21 +79,20 @@ public class Main {
 
             System.out.println();
 
-            System.out.printf("%-10s %-35s %-10s %-10s%n", "ContactName", "CompanyName", "City", "Country", "Phone");
+            System.out.printf("%-25s %-30s %-20s %-15s %-15s%n", "ContactName", "CompanyName", "City", "Country", "Phone");
 
-            System.out.println("------------------------------------------------------------------------");
+            System.out.println("-------------------------------------------------------------------------------------------------------");
 
             while (resultSet.next()) {
                 String contactName = resultSet.getString("ContactName");
                 String companyName = resultSet.getString("CompanyName");
                 String city = resultSet.getString("City");
                 String country = resultSet.getString("Country");
-                int phone = resultSet.getInt("Phone");
+                String phone = resultSet.getString("Phone");
 
 
-                System.out.printf("%-10d %-35s %-10.2f %-10d%n", contactName, companyName, city, country, phone);
+                System.out.printf("%-25s %-30s %-20s %-15s %-15s%n", contactName, companyName, city, country, phone);
             }
-            connection.close();
         } catch (SQLException e) {
             System.err.println("Houston, we have a problem" + e);
         }
