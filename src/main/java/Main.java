@@ -40,6 +40,7 @@ public class Main {
                     break;
                 case "3":
                     queryCustomers(dataSource);
+                    System.out.println();
                     queryProducts(dataSource);
                     break;
                 case "4":
